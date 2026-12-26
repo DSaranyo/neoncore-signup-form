@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEONCORE — Join the Nexus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Orbitron', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            nexus: {
+              bg: '#06090d',
+              panel: '#0a0f16',
+              card: '#0c121a',
+              border: '#1c2633',
+              lime: '#c7ff1a',
+              limeHover: '#d5ff4d',
+              muted: '#6b7788',
+              text: '#e6edf5',
+              error: '#ff4d6d',
+              warn: '#ffb703',
+              ok: '#22c55e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Dark-theme scrollbars, selection, and autofill */
+    :root {
+      color-scheme: dark;
+    }
+
+    ::selection {
+      background: rgba(199, 255, 26, 0.25);
+      color: #f4ffd0;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06090d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1d2836;
+      border-radius: 9999px;
+      border: 2px solid #06090d;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2f3f54;
+    }
+
+    /* Prevent bright browser autofill flash */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      -webkit-text-fill-color: #e6edf5 !important;
+      -webkit-box-shadow: 0 0 0 1000px #0c121a inset !important;
+      box-shadow: 0 0 0 1000px #0c121a inset !important;
+      caret-color: #c7ff1a;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    /* Subtle tactical grid & hex backdrop */
+    .nexus-grid {
+      background-image:
+        radial-gradient(circle at 80% 20%, rgba(199, 255, 26, 0.06), transparent 42%),
+        radial-gradient(circle at 12% 85%, rgba(34, 211, 238, 0.05), transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    /* Corner brackets on the operator card */
+    .corner-brackets {
+      position: relative;
+    }
+    .corner-brackets::before,
+    .corner-brackets::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      border-color: #c7ff1a;
+      transition: opacity 200ms ease;
+    }
+    .corner-brackets::before {
+      top: -2px;
+      left: -2px;
+      border-top: 2px solid #c7ff1a;
+      border-left: 2px solid #c7ff1a;
+    }
+    .corner-brackets::after {
+      bottom: -2px;
+      right: -2px;
+      border-bottom: 2px solid #c7ff1a;
+      border-right: 2px solid #c7ff1a;
+    }
+
+    /* Invalid submit shake animation (respects prefers-reduced-motion) */
+    @keyframes nexus-shake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-8px); }
+      36% { transform: translateX(8px); }
+      54% { transform: translateX(-6px); }
+      72% { transform: translateX(6px); }
+      90% { transform: translateX(-3px); }
+    }
+    .animate-shake {
+      animation: nexus-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Animated hex check draw-in */
+    @keyframes draw-stroke {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    .hex-stroke {
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      animation: draw-stroke 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .check-stroke {
+      stroke-dasharray: 90;
+      stroke-dashoffset: 90;
+      animation: draw-stroke 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-shake {
+        animation: none !important;
+      }
+      .hex-stroke,
+      .check-stroke {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+      * {
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Custom accessible checkbox */
+    .nexus-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1px solid #334155;
+      background-color: #0c121a;
+      border-radius: 3px;
+      display: grid;
+      place-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .nexus-checkbox:hover {
+      border-color: #c7ff1a;
+    }
+    .nexus-checkbox:checked {
+      background-color: #c7ff1a;
+      border-color: #c7ff1a;
+    }
+    .nexus-checkbox:checked::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      background-color: #06090d;
+    }
+  </style>
+</head>
+<body class="nexus-grid min-h-screen bg-nexus-bg text-nexus-text font-sans antialiased selection:bg-nexus-lime/25 overflow-x-hidden">
+  <!-- Decorative background hex geometry -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+    <svg class="absolute -right-24 top-12 h-[540px] w-[540px] text-nexus-border/45" viewBox="0 0 200 200" fill="none">
+      <polygon points="100,8 180,54 180,146 100,192 20,146 20,54" stroke="currentColor" stroke-width="1.2" />
+      <polygon points="100,32 159,66 159,134 100,168 41,134 41,66" stroke="rgba(199,255,26,0.18)" stroke-width="1" />
+    </svg>
+  </div>
+
+  <!-- Skip link for keyboard users -->
+  <a href="#main-form-panel" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-nexus-lime focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-nexus-bg">
+    Skip to operator form
+  </a>
+
+  <div class="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid w-full grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <!-- Left Column: Brand, Headline, Live Operator ID Readout -->
+      <header class="space-y-8 lg:col-span-6">
+        <!-- Brand mark -->
+        <div class="flex items-center gap-3">
+          <svg class="h-6 w-6 text-nexus-lime" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <polygon points="14,2 25,8.3 25,20.7 14,27 3,20.7 3,8.3" stroke="currentColor" stroke-width="2" />
+            <circle cx="14" cy="14.5" r="3.5" fill="currentColor" />
+          </svg>
+          <span class="font-display text-sm font-bold tracking-[0.26em] text-nexus-text">NEONCORE</span>
+        </div>
+
+        <!-- Hero copy -->
+        <div class="space-y-4">
+          <h1 class="font-display text-4xl font-extrabold leading-[1.03] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+            <span class="mr-3 inline-block font-mono text-nexus-lime" aria-hidden="true">//</span>JOIN THE<br />
+            NEXUS
+          </h1>
+          <p class="font-mono text-xs uppercase tracking-[0.22em] text-nexus-muted sm:text-sm">
+            Initialize your Neoncore identity
+          </p>
+        </div>
+
+        <!-- Live Operator ID & Readiness Telemetry -->
+        <section aria-label="Operator readiness telemetry" class="rounded border border-nexus-border/80 bg-nexus-panel/75 p-5 backdrop-blur-sm">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="font-mono text-[11px] uppercase tracking-[0.2em] text-nexus-muted">Operator ID</span>
+            <span id="telemetry-count" class="font-mono text-xs font-medium tracking-[0.16em] text-nexus-muted" aria-live="polite">
+              0/5 READY
+            </span>
+          </div>
+
+          <div id="operator-id-readout" class="mt-2 break-all font-display text-xl font-bold tracking-[0.14em] text-nexus-muted sm:text-2xl">
+            UNASSIGNED
+          </div>
+
+          <dl class="mt-5 space-y-2.5 font-mono text-[11px] tracking-[0.16em]">
+            <div class="flex items-center gap-3">
+              <dt class="shrink-0 text-nexus-muted">CALLSIGN</dt>
+              <dd class="h-px flex-1 bg-nexus-border/80" aria-hidden="true"></dd>
+              <dd id="status-callsign" class="shrink-0 text-nexus-muted">PENDING</dd>
+            </div>
+            <div class="flex items-center gap-3">
+              <dt class="shrink-0 text-nexus-muted">EMAIL</dt>
+              <dd class="h-px flex-1 bg-nexus-border/80" aria-hidden="true"></dd>
+              <dd id="status-email" class="shrink-0 text-nexus-muted">PENDING</dd>
+            </div>
+            <div class="flex items-center gap-3">
+              <dt class="shrink-0 text-nexus-muted">PASSWORD</dt>
+              <dd class="h-px flex-1 bg-nexus-border/80" aria-hidden="true"></dd>
+              <dd id="status-password" class="shrink-0 text-nexus-muted">PENDING</dd>
+            </div>
+            <div class="flex items-center gap-3">
+              <dt class="shrink-0 text-nexus-muted">CONFIRM</dt>
+              <dd class="h-px flex-1 bg-nexus-border/80" aria-hidden="true"></dd>
+              <dd id="status-confirm" class="shrink-0 text-nexus-muted">PENDING</dd>
+            </div>
+            <div class="flex items-center gap-3">
+              <dt class="shrink-0 text-nexus-muted">TERMS</dt>
+              <dd class="h-px flex-1 bg-nexus-border/80" aria-hidden="true"></dd>
+              <dd id="status-terms" class="shrink-0 text-nexus-warn">REQUIRED</dd>
+            </div>
+          </dl>
+        </section>
+      </header>
+
+      <!-- Right Column: Form Panel -->
+      <main id="main-form-panel" class="lg:col-span-6">
+        <div id="form-card" class="corner-brackets rounded border border-nexus-border bg-nexus-panel/95 p-6 shadow-2xl shadow-black/60 sm:p-8">
+          <!-- Top card bar -->
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-nexus-border/80 pb-4 font-mono text-[11px] uppercase tracking-[0.18em]">
+            <span id="card-mode-label" class="text-nexus-text">New Operator</span>
+            <span id="card-req-label" class="text-nexus-muted">All fields required</span>
+          </div>
+
+          <!-- Global live status banner (for errors / announcements) -->
+          <div id="form-announcement" role="status" aria-live="polite" class="sr-only"></div>
+
+          <!-- SIGN-UP VIEW -->
+          <form id="signup-form" novalidate class="space-y-5">
+            <!-- Callsign -->
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="callsign" class="block font-mono text-xs uppercase tracking-[0.16em] text-nexus-text">
+                  <span class="mr-1.5 text-nexus-lime" aria-hidden="true">&gt;</span>Callsign
+                </label>
+                <span id="callsign-error" role="alert" class="font-mono text-[11px] text-nexus-error"></span>
+              </div>
+              <input
+                id="callsign"
+                name="callsign"
+                type="text"
+                autocomplete="username"
+                placeholder="e.g. Vortex_07"
+                maxlength="20"
+                aria-describedby="callsign-hint callsign-error"
+                class="mt-2 w-full rounded border border-nexus-border bg-nexus-card px-3.5 py-2.5 font-mono text-sm text-nexus-text placeholder:text-nexus-muted/60 focus:border-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/25"
+              />
+              <p id="callsign-hint" class="mt-1.5 font-mono text-[11px] text-nexus-muted">
+                3–20 characters: letters, numbers, _ or -
+              </p>
+            </div>
+
+            <!-- Email -->
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="email" class="block font-mono text-xs uppercase tracking-[0.16em] text-nexus-text">
+                  <span class="mr-1.5 text-nexus-lime" aria-hidden="true">&gt;</span>Email
+                </label>
+                <span id="email-error" role="alert" class="font-mono text-[11px] text-nexus-error"></span>
+              </div>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                aria-describedby="email-error"
+                class="mt-2 w-full rounded border border-nexus-border bg-nexus-card px-3.5 py-2.5 font-mono text-sm text-nexus-text placeholder:text-nexus-muted/60 focus:border-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/25"
+              />
+            </div>
+
+            <!-- Password -->
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="password" class="block font-mono text-xs uppercase tracking-[0.16em] text-nexus-text">
+                  <span class="mr-1.5 text-nexus-lime" aria-hidden="true">&gt;</span>Password
+                </label>
+                <span id="password-error" role="alert" class="font-mono text-[11px] text-nexus-error"></span>
+              </div>
+              <div class="relative mt-2">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  aria-describedby="password-hint password-strength-text password-capslock password-error"
+                  class="w-full rounded border border-nexus-border bg-nexus-card py-2.5 pl-3.5 pr-11 font-mono text-sm text-nexus-text placeholder:text-nexus-muted/60 focus:border-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/25"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                  class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r text-nexus-muted hover:text-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/40"
+                >
+                  <svg class="h-4 w-4 icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="hidden h-4 w-4 icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.1 4.2" />
+                    <path d="M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path d="M3 3l18 18" />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Strength meter (4 segments matching design) -->
+              <div class="mt-2.5 flex items-center justify-between gap-3">
+                <div class="grid flex-1 grid-cols-4 gap-1.5" aria-hidden="true">
+                  <span data-meter-bar class="h-1 rounded-sm bg-nexus-border transition-colors duration-200"></span>
+                  <span data-meter-bar class="h-1 rounded-sm bg-nexus-border transition-colors duration-200"></span>
+                  <span data-meter-bar class="h-1 rounded-sm bg-nexus-border transition-colors duration-200"></span>
+                  <span data-meter-bar class="h-1 rounded-sm bg-nexus-border transition-colors duration-200"></span>
+                </div>
+                <span id="password-strength-text" aria-live="polite" class="font-mono text-[10px] uppercase tracking-[0.14em] text-nexus-muted">
+                  At least 8 characters
+                </span>
+              </div>
+              <p id="password-hint" class="sr-only">Use at least 8 characters. Mix uppercase, numbers, and symbols for stronger clearance.</p>
+              <p id="password-capslock" role="status" aria-live="polite" class="mt-1.5 hidden font-mono text-[11px] text-nexus-warn">
+                ⚠ Caps Lock is active
+              </p>
+            </div>
+
+            <!-- Confirm Password -->
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="confirm-password" class="block font-mono text-xs uppercase tracking-[0.16em] text-nexus-text">
+                  <span class="mr-1.5 text-nexus-lime" aria-hidden="true">&gt;</span>Confirm Password
+                </label>
+                <span id="confirm-error" role="alert" class="font-mono text-[11px] text-nexus-error"></span>
+              </div>
+              <div class="relative mt-2">
+                <input
+                  id="confirm-password"
+                  name="confirmPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  aria-describedby="confirm-capslock confirm-error"
+                  class="w-full rounded border border-nexus-border bg-nexus-card py-2.5 pl-3.5 pr-11 font-mono text-sm text-nexus-text placeholder:text-nexus-muted/60 focus:border-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/25"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="confirm-password"
+                  aria-label="Show confirm password"
+                  aria-pressed="false"
+                  class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r text-nexus-muted hover:text-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/40"
+                >
+                  <svg class="h-4 w-4 icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="hidden h-4 w-4 icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.1 4.2" />
+                    <path d="M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path d="M3 3l18 18" />
+                  </svg>
+                </button>
+              </div>
+              <p id="confirm-capslock" role="status" aria-live="polite" class="mt-1.5 hidden font-mono text-[11px] text-nexus-warn">
+                ⚠ Caps Lock is active
+              </p>
+            </div>
+
+            <!-- Terms -->
+            <div class="pt-1">
+              <div class="flex items-start gap-3">
+                <input
+                  id="terms"
+                  name="terms"
+                  type="checkbox"
+                  aria-describedby="terms-error"
+                  class="nexus-checkbox mt-0.5 focus:outline-none focus:ring-2 focus:ring-nexus-lime/40"
+                />
+                <label for="terms" class="font-mono text-xs leading-relaxed text-nexus-muted">
+                  I accept the
+                  <button type="button" data-open-modal="terms" class="underline decoration-nexus-muted/70 underline-offset-4 text-nexus-text hover:text-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/40 rounded-sm">
+                    Terms
+                  </button>
+                  and
+                  <button type="button" data-open-modal="privacy" class="underline decoration-nexus-muted/70 underline-offset-4 text-nexus-text hover:text-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/40 rounded-sm">
+                    Privacy Policy
+                  </button>.
+                </label>
+              </div>
+              <p id="terms-error" role="alert" class="mt-1.5 font-mono text-[11px] text-nexus-error"></p>
+            </div>
+
+            <!-- Submit -->
+            <button
+              id="submit-btn"
+              type="submit"
+              class="flex w-full items-center justify-center gap-2.5 rounded bg-nexus-lime px-5 py-3.5 font-display text-xs font-extrabold uppercase tracking-[0.2em] text-nexus-bg transition hover:bg-nexus-limeHover focus:outline-none focus:ring-2 focus:ring-nexus-lime focus:ring-offset-2 focus:ring-offset-nexus-panel disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              <svg id="submit-spinner" class="hidden h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
+                <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z" />
+              </svg>
+              <span id="submit-label">Initialize Account</span>
+            </button>
+
+            <p class="pt-1 text-center font-mono text-xs text-nexus-muted">
+              Already an operator?
+              <button id="switch-to-login" type="button" class="underline decoration-nexus-muted/70 underline-offset-4 text-nexus-text hover:text-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/40 rounded-sm">
+                Log in
+              </button>
+            </p>
+          </form>
+
+          <!-- SUCCESS VIEW -->
+          <section id="success-view" hidden aria-live="polite" class="py-6 text-center space-y-5">
+            <div class="mx-auto flex h-24 w-24 items-center justify-center">
+              <svg id="hex-check-svg" class="h-24 w-24 text-nexus-lime" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <polygon
+                  id="hex-poly"
+                  points="50,6 89,28.5 89,73.5 50,96 11,73.5 11,28.5"
+                  stroke="currentColor"
+                  stroke-width="3"
+                  stroke-linejoin="round"
+                />
+                <path
+                  id="check-path"
+                  d="M31 52 L45 66 L71 38"
+                  stroke="currentColor"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+
+            <div class="space-y-2">
+              <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-nexus-lime">Identity Initialized</p>
+              <h2 class="font-display text-2xl font-bold text-white">Welcome to the Nexus</h2>
+              <p id="success-summary" class="font-mono text-xs text-nexus-muted"></p>
+            </div>
+
+            <div class="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-center">
+              <button
+                id="reset-signup-btn"
+                type="button"
+                class="rounded border border-nexus-border bg-nexus-card px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-nexus-text hover:border-nexus-lime hover:text-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/40"
+              >
+                Register Another
+              </button>
+            </div>
+          </section>
+
+          <!-- MATCHING LOG-IN VIEW -->
+          <form id="login-form" hidden novalidate class="space-y-5">
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="login-identifier" class="block font-mono text-xs uppercase tracking-[0.16em] text-nexus-text">
+                  <span class="mr-1.5 text-nexus-lime" aria-hidden="true">&gt;</span>Callsign or Email
+                </label>
+                <span id="login-id-error" role="alert" class="font-mono text-[11px] text-nexus-error"></span>
+              </div>
+              <input
+                id="login-identifier"
+                name="identifier"
+                type="text"
+                autocomplete="username"
+                placeholder="Vortex_07 or you@example.com"
+                class="mt-2 w-full rounded border border-nexus-border bg-nexus-card px-3.5 py-2.5 font-mono text-sm text-nexus-text placeholder:text-nexus-muted/60 focus:border-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/25"
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="login-password" class="block font-mono text-xs uppercase tracking-[0.16em] text-nexus-text">
+                  <span class="mr-1.5 text-nexus-lime" aria-hidden="true">&gt;</span>Password
+                </label>
+                <span id="login-pass-error" role="alert" class="font-mono text-[11px] text-nexus-error"></span>
+              </div>
+              <div class="relative mt-2">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  class="w-full rounded border border-nexus-border bg-nexus-card py-2.5 pl-3.5 pr-11 font-mono text-sm text-nexus-text focus:border-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/25"
+                />
+                <button
+                  type="button"
+                  data-toggle-password="login-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                  class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r text-nexus-muted hover:text-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/40"
+                >
+                  <svg class="h-4 w-4 icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="hidden h-4 w-4 icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.1 4.2" />
+                    <path d="M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                    <path d="M3 3l18 18" />
+                  </svg>
+                </button>
+              </div>
+              <p id="login-capslock" role="status" aria-live="polite" class="mt-1.5 hidden font-mono text-[11px] text-nexus-warn">
+                ⚠ Caps Lock is active
+              </p>
+            </div>
+
+            <div id="login-status" role="status" aria-live="polite" class="hidden rounded border border-nexus-lime/40 bg-nexus-lime/10 px-3.5 py-2.5 font-mono text-xs text-nexus-lime"></div>
+
+            <button
+              id="login-submit-btn"
+              type="submit"
+              class="flex w-full items-center justify-center gap-2 rounded bg-nexus-lime px-5 py-3.5 font-display text-xs font-extrabold uppercase tracking-[0.2em] text-nexus-bg transition hover:bg-nexus-limeHover focus:outline-none focus:ring-2 focus:ring-nexus-lime focus:ring-offset-2 focus:ring-offset-nexus-panel"
+            >
+              Authenticate
+            </button>
+
+            <p class="pt-1 text-center font-mono text-xs text-nexus-muted">
+              Need an operator slot?
+              <button id="switch-to-signup" type="button" class="underline decoration-nexus-muted/70 underline-offset-4 text-nexus-text hover:text-nexus-lime focus:outline-none focus:ring-2 focus:ring-nexus-lime/40 rounded-sm">
+                Initialize account
+              </button>
+            </p>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Accessible Terms / Privacy Dialog -->
+  <dialog id="legal-dialog" class="m-auto w-full max-w-md rounded border border-nexus-border bg-nexus-panel p-6 text-nexus-text shadow-2xl backdrop:bg-black/75">
+    <div class="flex items-center justify-between border-b border-nexus-border pb-3">
+      <h2 id="legal-title" class="font-display text-sm font-bold uppercase tracking-[0.18em] text-nexus-lime"></h2>
+      <button id="close-legal-btn" type="button" class="rounded px-2 py-1 font-mono text-xs text-nexus-muted hover:bg-nexus-card hover:text-white focus:outline-none focus:ring-2 focus:ring-nexus-lime/40">
+        ESC
+      </button>
+    </div>
+    <p id="legal-body" class="mt-4 font-mono text-xs leading-relaxed text-nexus-muted"></p>
+    <div class="mt-6 flex justify-end">
+      <button id="accept-legal-btn" type="button" class="rounded bg-nexus-lime px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-nexus-bg hover:bg-nexus-limeHover focus:outline-none focus:ring-2 focus:ring-nexus-lime/40">
+        Acknowledge
+      </button>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      // DOM references
+      const formCard = document.getElementById('form-card');
+      const signupForm = document.getElementById('signup-form');
+      const loginForm = document.getElementById('login-form');
+      const successView = document.getElementById('success-view');
+      const cardModeLabel = document.getElementById('card-mode-label');
+      const cardReqLabel = document.getElementById('card-req-label');
+      const announcement = document.getElementById('form-announcement');
+
+      const callsignInput = document.getElementById('callsign');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const confirmInput = document.getElementById('confirm-password');
+      const termsInput = document.getElementById('terms');
+
+      const submitBtn = document.getElementById('submit-btn');
+      const submitSpinner = document.getElementById('submit-spinner');
+      const submitLabel = document.getElementById('submit-label');
+
+      // Telemetry elements
+      const operatorIdReadout = document.getElementById('operator-id-readout');
+      const telemetryCount = document.getElementById('telemetry-count');
+      const statusCallsign = document.getElementById('status-callsign');
+      const statusEmail = document.getElementById('status-email');
+      const statusPassword = document.getElementById('status-password');
+      const statusConfirm = document.getElementById('status-confirm');
+      const statusTerms = document.getElementById('status-terms');
+
+      // Validators
+      const callsignRegex = /^[A-Za-z0-9_-]{3,20}$/;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      function validateCallsign(value) {
+        const v = value.trim();
+        if (!v) return 'Required';
+        if (!callsignRegex.test(v)) return '3–20 chars (A-Z, 0-9, _, -)';
+        return '';
+      }
+
+      function validateEmail(value) {
+        const v = value.trim();
+        if (!v) return 'Required';
+        if (!emailRegex.test(v)) return 'Invalid email';
+        return '';
+      }
+
+      function scorePassword(value) {
+        if (!value) return { score: 0, label: 'At least 8 characters', color: 'bg-nexus-border', textClass: 'text-nexus-muted' };
+        let points = 0;
+        if (value.length >= 8) points++;
+        if (/[a-z]/.test(value) && /[A-Z]/.test(value)) points++;
+        if (/\d/.test(value)) points++;
+        if (/[^A-Za-z0-9]/.test(value) || value.length >= 14) points++;
+
+        const clamped = Math.min(4, Math.max(1, points));
+        const map = {
+          1: { label: 'Weak', color: 'bg-nexus-error', textClass: 'text-nexus-error' },
+          2: { label: 'Fair', color: 'bg-nexus-warn', textClass: 'text-nexus-warn' },
+          3: { label: 'Strong', color: 'bg-nexus-ok', textClass: 'text-nexus-ok' },
+          4: { label: 'Nexus Grade', color: 'bg-nexus-lime', textClass: 'text-nexus-lime' },
+        };
+        return { score: clamped, ...map[clamped] };
+      }
+
+      function updateStrengthMeter() {
+        const info = scorePassword(passwordInput.value);
+        const bars = document.querySelectorAll('[data-meter-bar]');
+        const labelEl = document.getElementById('password-strength-text');
+
+        bars.forEach((bar, idx) => {
+          bar.className = 'h-1 rounded-sm transition-colors duration-200 ' + (
+            idx < info.score ? info.color : 'bg-nexus-border'
+          );
+        });
+        labelEl.textContent = info.label;
+        labelEl.className = `font-mono text-[10px] uppercase tracking-[0.14em] ${info.textClass}`;
+      }
+
+      function setFieldError(inputEl, errorElId, message) {
+        const errorEl = document.getElementById(errorElId);
+        errorEl.textContent = message;
+        inputEl.setAttribute('aria-invalid', message ? 'true' : 'false');
+        if (message) {
+          inputEl.classList.add('border-nexus-error');
+          inputEl.classList.remove('border-nexus-border');
+        } else {
+          inputEl.classList.remove('border-nexus-error');
+          inputEl.classList.add('border-nexus-border');
+        }
+      }
+
+      function updateTelemetry() {
+        const callsignValid = callsignRegex.test(callsignInput.value.trim());
+        const emailValid = emailRegex.test(emailInput.value.trim());
+        const passwordValid = passwordInput.value.length >= 8;
+        const confirmValid = confirmInput.value.length > 0 && confirmInput.value === passwordInput.value;
+        const termsValid = termsInput.checked;
+
+        const readyCount = [callsignValid, emailValid, passwordValid, confirmValid, termsValid].filter(Boolean).length;
+        telemetryCount.textContent = `${readyCount}/5 READY`;
+        telemetryCount.className = `font-mono text-xs font-medium tracking-[0.16em] ${
+          readyCount === 5 ? 'text-nexus-lime' : 'text-nexus-muted'
+        }`;
+
+        // Live Operator ID readout
+        const rawCallsign = callsignInput.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+        if (rawCallsign) {
+          const suffix = callsignValid ? '#NC-07' : '...';
+          operatorIdReadout.textContent = `${rawCallsign}${suffix}`;
+          operatorIdReadout.className = `mt-2 break-all font-display text-xl font-bold tracking-[0.14em] sm:text-2xl ${
+            callsignValid ? 'text-nexus-lime' : 'text-nexus-text'
+          }`;
+        } else {
+          operatorIdReadout.textContent = 'UNASSIGNED';
+          operatorIdReadout.className = 'mt-2 break-all font-display text-xl font-bold tracking-[0.14em] text-nexus-muted sm:text-2xl';
+        }
+
+        const setStatus = (el, ok, okText, pendingText) => {
+          el.textContent = ok ? okText : pendingText;
+          el.className = `shrink-0 ${ok ? 'text-nexus-lime' : 'text-nexus-muted'}`;
+        };
+
+        setStatus(statusCallsign, callsignValid, 'READY', 'PENDING');
+        setStatus(statusEmail, emailValid, 'READY', 'PENDING');
+        setStatus(statusPassword, passwordValid, 'READY', 'PENDING');
+        setStatus(statusConfirm, confirmValid, 'MATCHED', 'PENDING');
+
+        statusTerms.textContent = termsValid ? 'ACCEPTED' : 'REQUIRED';
+        statusTerms.className = `shrink-0 ${termsValid ? 'text-nexus-lime' : 'text-nexus-warn'}`;
+      }
+
+      // Password show/hide toggles
+      document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-toggle-password');
+          const input = document.getElementById(targetId);
+          const isHidden = input.type === 'password';
+          input.type = isHidden ? 'text' : 'password';
+          btn.setAttribute('aria-pressed', String(isHidden));
+          btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+          btn.querySelector('.icon-eye').classList.toggle('hidden', isHidden);
+          btn.querySelector('.icon-eye-off').classList.toggle('hidden', !isHidden);
+        });
+      });
+
+      // Caps Lock detection
+      function syncCapsLock(event, targetId) {
+        const el = document.getElementById(targetId);
+        if (!el || typeof event.getModifierState !== 'function') return;
+        el.classList.toggle('hidden', !event.getModifierState('CapsLock'));
+      }
+      [
+        [passwordInput, 'password-capslock'],
+        [confirmInput, 'confirm-capslock'],
+        [document.getElementById('login-password'), 'login-capslock'],
+      ].forEach(([input, id]) => {
+        input.addEventListener('keyup', (e) => syncCapsLock(e, id));
+        input.addEventListener('keydown', (e) => syncCapsLock(e, id));
+      });
+
+      // Live input listeners
+      callsignInput.addEventListener('input', () => {
+        if (callsignInput.getAttribute('aria-invalid') === 'true') {
+          setFieldError(callsignInput, 'callsign-error', validateCallsign(callsignInput.value));
+        }
+        updateTelemetry();
+      });
+      callsignInput.addEventListener('blur', () => {
+        setFieldError(callsignInput, 'callsign-error', validateCallsign(callsignInput.value));
+      });
+
+      emailInput.addEventListener('input', () => {
+        if (emailInput.getAttribute('aria-invalid') === 'true') {
+          setFieldError(emailInput, 'email-error', validateEmail(emailInput.value));
+        }
+        updateTelemetry();
+      });
+      emailInput.addEventListener('blur', () => {
+        setFieldError(emailInput, 'email-error', validateEmail(emailInput.value));
+      });
+
+      passwordInput.addEventListener('input', () => {
+        updateStrengthMeter();
+        if (passwordInput.getAttribute('aria-invalid') === 'true') {
+          const msg = !passwordInput.value ? 'Required' : passwordInput.value.length < 8 ? 'Min 8 characters' : '';
+          setFieldError(passwordInput, 'password-error', msg);
+        }
+        if (confirmInput.value) {
+          setFieldError(confirmInput, 'confirm-error', confirmInput.value === passwordInput.value ? '' : 'Passwords do not match');
+        }
+        updateTelemetry();
+      });
+
+      confirmInput.addEventListener('input', () => {
+        const msg = !confirmInput.value ? '' : confirmInput.value === passwordInput.value ? '' : 'Passwords do not match';
+        setFieldError(confirmInput, 'confirm-error', msg);
+        updateTelemetry();
+      });
+
+      termsInput.addEventListener('change', () => {
+        document.getElementById('terms-error').textContent = termsInput.checked ? '' : 'Acceptance required';
+        updateTelemetry();
+      });
+
+      // Shake helper (respects reduced motion)
+      function triggerInvalidShake() {
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReduced) return;
+        formCard.classList.remove('animate-shake');
+        void formCard.offsetWidth;
+        formCard.classList.add('animate-shake');
+      }
+
+      // Sign-up submit
+      signupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const callsignErr = validateCallsign(callsignInput.value);
+        const emailErr = validateEmail(emailInput.value);
+        const passwordErr = !passwordInput.value
+          ? 'Required'
+          : passwordInput.value.length < 8
+            ? 'Min 8 characters'
+            : '';
+        const confirmErr = !confirmInput.value
+          ? 'Required'
+          : confirmInput.value !== passwordInput.value
+            ? 'Passwords do not match'
+            : '';
+        const termsErr = termsInput.checked ? '' : 'Acceptance required';
+
+        setFieldError(callsignInput, 'callsign-error', callsignErr);
+        setFieldError(emailInput, 'email-error', emailErr);
+        setFieldError(passwordInput, 'password-error', passwordErr);
+        setFieldError(confirmInput, 'confirm-error', confirmErr);
+        document.getElementById('terms-error').textContent = termsErr;
+
+        const firstInvalid = [
+          [callsignErr, callsignInput],
+          [emailErr, emailInput],
+          [passwordErr, passwordInput],
+          [confirmErr, confirmInput],
+          [termsErr, termsInput],
+        ].find(([err]) => Boolean(err));
+
+        if (firstInvalid) {
+          announcement.textContent = 'Form validation failed. Please review the highlighted fields.';
+          triggerInvalidShake();
+          firstInvalid[1].focus();
+          return;
+        }
+
+        // Loading state
+        submitBtn.disabled = true;
+        submitSpinner.classList.remove('hidden');
+        submitLabel.textContent = 'Initializing...';
+        announcement.textContent = 'Initializing your Neoncore operator account.';
+
+        window.setTimeout(() => {
+          submitBtn.disabled = false;
+          submitSpinner.classList.add('hidden');
+          submitLabel.textContent = 'Initialize Account';
+
+          signupForm.hidden = true;
+          successView.hidden = false;
+          cardModeLabel.textContent = 'Status: Online';
+          cardReqLabel.textContent = 'Clearance Granted';
+
+          // Restart SVG hex-check draw animation
+          const hexPoly = document.getElementById('hex-poly');
+          const checkPath = document.getElementById('check-path');
+          hexPoly.classList.remove('hex-stroke');
+          checkPath.classList.remove('check-stroke');
+          void hexPoly.offsetWidth;
+          hexPoly.classList.add('hex-stroke');
+          checkPath.classList.add('check-stroke');
+
+          const idText = operatorIdReadout.textContent;
+          document.getElementById('success-summary').textContent =
+            `Operator ${idText} registered for ${emailInput.value.trim()}.`;
+          announcement.textContent = `Account initialized for ${idText}. Welcome to the Nexus.`;
+        }, 1150);
+      });
+
+      // Reset sign-up
+      document.getElementById('reset-signup-btn').addEventListener('click', () => {
+        signupForm.reset();
+        ['callsign-error', 'email-error', 'password-error', 'confirm-error', 'terms-error'].forEach((id) => {
+          document.getElementById(id).textContent = '';
+        });
+        [callsignInput, emailInput, passwordInput, confirmInput].forEach((el) => {
+          el.setAttribute('aria-invalid', 'false');
+          el.classList.remove('border-nexus-error');
+          el.classList.add('border-nexus-border');
+        });
+        updateStrengthMeter();
+        updateTelemetry();
+        successView.hidden = true;
+        signupForm.hidden = false;
+        cardModeLabel.textContent = 'New Operator';
+        cardReqLabel.textContent = 'All fields required';
+        callsignInput.focus();
+      });
+
+      // Switch between Sign-up and Log-in
+      const switchToLogin = document.getElementById('switch-to-login');
+      const switchToSignup = document.getElementById('switch-to-signup');
+      const loginStatus = document.getElementById('login-status');
+
+      switchToLogin.addEventListener('click', () => {
+        signupForm.hidden = true;
+        successView.hidden = true;
+        loginForm.hidden = false;
+        loginStatus.classList.add('hidden');
+        cardModeLabel.textContent = 'Operator Sign-In';
+        cardReqLabel.textContent = 'Credentials required';
+        document.getElementById('login-identifier').focus();
+      });
+
+      switchToSignup.addEventListener('click', () => {
+        loginForm.hidden = true;
+        signupForm.hidden = false;
+        cardModeLabel.textContent = 'New Operator';
+        cardReqLabel.textContent = 'All fields required';
+        callsignInput.focus();
+      });
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idInput = document.getElementById('login-identifier');
+        const passInput = document.getElementById('login-password');
+        const idErr = idInput.value.trim() ? '' : 'Required';
+        const passErr = passInput.value ? '' : 'Required';
+
+        document.getElementById('login-id-error').textContent = idErr;
+        document.getElementById('login-pass-error').textContent = passErr;
+
+        if (idErr || passErr) {
+          triggerInvalidShake();
+          (idErr ? idInput : passInput).focus();
+          return;
+        }
+
+        const btn = document.getElementById('login-submit-btn');
+        btn.disabled = true;
+        btn.textContent = 'Authenticating...';
+        window.setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = 'Authenticate';
+          loginStatus.textContent = `Session link established for ${idInput.value.trim()}.`;
+          loginStatus.classList.remove('hidden');
+        }, 850);
+      });
+
+      // Legal dialog
+      const legalDialog = document.getElementById('legal-dialog');
+      const legalTitle = document.getElementById('legal-title');
+      const legalBody = document.getElementById('legal-body');
+      let lastTrigger = null;
+
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          lastTrigger = btn;
+          const kind = btn.getAttribute('data-open-modal');
+          if (kind === 'terms') {
+            legalTitle.textContent = 'Terms of Service';
+            legalBody.textContent = 'By initializing a NEONCORE operator profile, you agree to fair-play telemetry, anti-cheat verification, and competitive match conduct across all Nexus lobbies.';
+          } else {
+            legalTitle.textContent = 'Privacy Policy';
+            legalBody.textContent = 'NEONCORE stores only the callsign, contact address, and cryptographic credentials required to authenticate your competitive identity.';
+          }
+          if (typeof legalDialog.showModal === 'function') {
+            legalDialog.showModal();
+          }
+        });
+      });
+
+      function closeLegal() {
+        if (legalDialog.open) legalDialog.close();
+        if (lastTrigger) lastTrigger.focus();
+      }
+      document.getElementById('close-legal-btn').addEventListener('click', closeLegal);
+      document.getElementById('accept-legal-btn').addEventListener('click', () => {
+        termsInput.checked = true;
+        document.getElementById('terms-error').textContent = '';
+        updateTelemetry();
+        closeLegal();
+      });
+
+      // Initial state
+      updateStrengthMeter();
+      updateTelemetry();
+    })();
+  </script>
+</body>
+</html>
